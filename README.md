@@ -67,4 +67,3 @@ export default defineConfig([
   },
 ])
 ```
-# react-playground
