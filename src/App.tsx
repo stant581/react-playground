@@ -324,7 +324,6 @@ function App() {
       <NavbarExample />
       <TimeNow />
       <DataFetcher />
-      <UncontrolledInput />
     </div>
 
   )
