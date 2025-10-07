@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import Counter from './states';
+import { useState, useEffect, useRef } from 'react';
+import CounterFunction from './hookCounter';
 import ToggleMessage from './conditional';
 import TodoApp from './todo';
 import ColorPicker from './reactBootstrap';
@@ -10,13 +10,19 @@ import Navbar from 'react-bootstrap/Navbar';
 import Nav from 'react-bootstrap/Nav';
 import Container from 'react-bootstrap/Container';
 import {BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { Col, Row, Form, ListGroup } from 'react-bootstrap';
 import Modal from 'react-bootstrap/Modal';
+import DataFetcher from './FetchAPI';
 
 // Static Component 
 // Does not change
 function Welcome() {
   return (
-    <h3> Welcome to the First React class</h3>
+    <div className=' text-center text-success mt-3'>
+
+      <h3> Welcome to the First React class</h3>
+
+    </div>
   )
 }
 
@@ -101,11 +107,11 @@ type TestProps = {
 interface TestPropsInterface {
   message: string;
   time: Date;
-  seq: number;
+  seq: number; // Cannot be change by child components
 }
 // Extending the Interface
 interface TestProps2 extends TestPropsInterface {
-  username : string;
+  username : string; // can be change by child component
 }
 
 // Adding the extra property
@@ -177,7 +183,7 @@ function CardsExample() {
   return (
     <div className='text-center'>
     <Card style={{ width: "20rem" }} className="m-3">
-    <Card.Img variant="top" src="https://s3.amazonaws.com/freecodecamp/relaxing-cat.jpg" />
+    <Card.Img variant="top" src="https://preview.redd.it/my-cat-winnie-isnt-allowed-on-the-counter-she-thinks-this-v0-vmp9u5y8oqsf1.jpg?width=1080&crop=smart&auto=webp&s=4a60e5de0448db9728a7a66c6991dbe1f3d710f9" />
     <Card.Body>
     <Card.Title>A Cute Cat</Card.Title>
     <Card.Text>
@@ -202,6 +208,9 @@ function NavbarExample() {
               <Nav.Link as={Link} to="/">Home</Nav.Link>
               <Nav.Link as={Link} to="/about">About</Nav.Link>
               <Nav.Link as={Link} to="/cards">Cards</Nav.Link>
+              <Nav.Link as={Link} to="/todoApp">Task</Nav.Link>
+              <Nav.Link as={Link} to="/alerts">Alerts</Nav.Link>
+              <Nav.Link as= {Link} to="/counter">Counter</Nav.Link>
             </Nav>
           </Navbar.Collapse>
         </Container>
@@ -211,13 +220,16 @@ function NavbarExample() {
         <Route path="/" element={<Welcome />} />
         <Route path="/about" element={<About />} />
         <Route path="/cards" element= {<CardsExample />} />
+        <Route path="/todoApp" element= {<TodoApp />} />
+        <Route path="/alerts" element= {<AlertsExample />} />
+        <Route path="/counter" element= {<CounterFunction />} />
       </Routes>
     </BrowserRouter>
   );
 }
 
 function ModalExample() {
-const [show, setShow] = useState(false);
+const [show, setShow] = useState(false); // State
   return (
     <>
       <Button onClick={() => setShow(true)}>Open Modal</Button>
@@ -236,15 +248,83 @@ const [show, setShow] = useState(false);
   );
 }
 
+// Layout Component
+
+function LayoutExample() {
+return (
+<Container>
+    <Row>
+      <Col md={2} className="bg-light p-3">Left</Col>
+      <Col md={8} className="bg-primary text-white p-3">Right</Col>
+    </Row>
+  </Container>
+);
+}
+
+// Form Component
+
+function FormExample() {
+  const [text, setText] = useState<string>("");
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      alert(`Form submitted with: ${text}`);
+  };
+  return (
+    <div>
+        <form onSubmit={handleSubmit}>
+          <input type="text" value={text} onChange={
+            (e: React.ChangeEvent<HTMLInputElement>) => setText(e.target.value)
+          }
+          />
+          <button type="submit">Submit</button>
+        </form>
+    </div>
+  );
+}
+
+// List Group Component
+
+function ListExample() {
+  return (
+    <ListGroup>
+    <ListGroup.Item>Task 1</ListGroup.Item>
+    <ListGroup.Item>Task 2 (Active)</ListGroup.Item>
+    <ListGroup.Item>Task 3</ListGroup.Item>
+    </ListGroup>
+  );
+}
+
+function ControlledComponent() {
+  const [name, setName] = useState("Ram")
+  return (
+    <div>
+      <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
+      <p>Hello, {name}</p>
+    </div>
+  )
+}
+
+function UncontrolledInput() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const handleSubmit = () => {
+    alert(`Uncontrolled value: ${inputRef.current?.value}`);
+  };
+  return (
+    <div>
+    <h2>Uncontrolled Component</h2>
+    <input type="text" ref={inputRef} /> {/* React not managing the value */}
+    <button onClick={handleSubmit}>Show Value</button>
+    </div>
+  );
+}
 
 function App() {
   return (
     <div className='text-center' style={{ margin: 'auto'}}>
       <NavbarExample />
-      <Greet />
-      <TodoApp />
       <TimeNow />
-     
+      <DataFetcher />
+      <UncontrolledInput />
     </div>
 
   )
