@@ -13,6 +13,16 @@ import {BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { Col, Row, Form, ListGroup } from 'react-bootstrap';
 import Modal from 'react-bootstrap/Modal';
 import DataFetcher from './FetchAPI';
+import { useTheme, ThemeProvider } from './themeContext';
+import './style.css'
+
+import ReduxApp from './redux';
+import { Provider } from 'react-redux';
+import { store } from './todoStore';
+import TodoRedux from './todoRedux';
+import { Axios } from 'axios';
+
+import UserList  from './axiosFetch';
 
 // Static Component 
 // Does not change
@@ -24,6 +34,16 @@ function Welcome() {
 
     </div>
   )
+}
+
+function ThemeToggler() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+      <div>
+          <p>Current Theme: {theme}</p>
+          <button onClick={toggleTheme}>Toggle Theme</button>
+      </div>
+  );
 }
 
 
@@ -211,6 +231,9 @@ function NavbarExample() {
               <Nav.Link as={Link} to="/todoApp">Task</Nav.Link>
               <Nav.Link as={Link} to="/alerts">Alerts</Nav.Link>
               <Nav.Link as= {Link} to="/counter">Counter</Nav.Link>
+              <Nav.Link as= {Link} to="/layout">Layout</Nav.Link>
+              <Nav.Link as= {Link} to="/reduxTodo">Redux ToDo</Nav.Link>
+              <Nav.Link as={Link} to="/axiosFetch"> Fetch Axios</Nav.Link>
             </Nav>
           </Navbar.Collapse>
         </Container>
@@ -223,6 +246,11 @@ function NavbarExample() {
         <Route path="/todoApp" element= {<TodoApp />} />
         <Route path="/alerts" element= {<AlertsExample />} />
         <Route path="/counter" element= {<CounterFunction />} />
+        <Route path="/layout" element= {<ThemeToggler />} />
+        <Route path="/reduxTodo" element= {<TodoRedux />} />
+        <Route path='/axiosFetch' element= {<UserList />} />
+
+
       </Routes>
     </BrowserRouter>
   );
@@ -320,11 +348,15 @@ function UncontrolledInput() {
 
 function App() {
   return (
-    <div className='text-center' style={{ margin: 'auto'}}>
-      <NavbarExample />
-      <TimeNow />
-      <DataFetcher />
-    </div>
+    <ThemeProvider>
+      <div className='text-center' style={{ margin: 'auto'}}>
+        <Provider store={store}>
+        <NavbarExample />
+        <TimeNow />
+        <DataFetcher />
+        </Provider>
+      </div>
+    </ThemeProvider>
 
   )
 }
